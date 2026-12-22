@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BIOGLOW</title>
+<style>body{margin:0;background:#fff;font-family:sans-serif}section{max-width:900px;margin:0 auto 40px}canvas{width:100%;height:480px;display:block}a{display:block;padding:8px 0;color:#000}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<section><canvas data-stl="r1.bin"></canvas><a href="https://www.youtube.com/watch?v=R-TOvR7ae98">https://www.youtube.com/watch?v=R-TOvR7ae98</a></section>
+<section><canvas data-stl="r2.bin"></canvas><a href="https://www.youtube.com/watch?v=bdOfk7LwNvk">https://www.youtube.com/watch?v=bdOfk7LwNvk</a></section>
+<section><canvas data-stl="r3.bin"></canvas><a href="https://www.youtube.com/watch?v=VIRcwtjRLP4">https://www.youtube.com/watch?v=VIRcwtjRLP4</a></section>
+<script type="module">
+import * as THREE from 'three';import {STLLoader} from 'three/addons/loaders/STLLoader.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+for(const c of document.querySelectorAll('canvas')){const r=new THREE.WebGLRenderer({canvas:c,antialias:true});r.setPixelRatio(devicePixelRatio);const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);const cam=new THREE.PerspectiveCamera(40,1,1,1e5);s.add(new THREE.HemisphereLight(0xffffff,0x888888,1.2));const d=new THREE.DirectionalLight(0xffffff,1.5);d.position.set(1,-1,2);s.add(d);const ctl=new OrbitControls(cam,c);
+fetch(c.dataset.stl).then(x=>{if(!x.ok)throw 0;return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(buf=>{const g=new STLLoader().parse(buf);g.computeBoundingBox();const b=g.boundingBox,ctr=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x888888}));s.add(m);cam.up.set(0,0,1);cam.position.set(ctr.x+sz*.5,ctr.y-sz*.7,ctr.z+sz*.5);ctl.target.copy(ctr);ctl.update();}).catch(()=>c.remove());
+const loop=()=>{const w=c.clientWidth,h=c.clientHeight;if(c.width!==w*devicePixelRatio){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}r.render(s,cam);requestAnimationFrame(loop)};loop();}
+</script></body></html>
